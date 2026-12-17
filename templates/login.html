@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · HR Resume Platform</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M10 8h8l4 4v12H10z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+:root{--ink:#0f172a;--mute:#64748b;--line:#e2e6f0;--pri:#4f46e5;--pri-h:#4338ca;--bad:#be123c;--bad-s:#ffe3e8}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#f5f6fb;-webkit-font-smoothing:antialiased}
+button,input{font:inherit}
+.shell{display:grid;grid-template-columns:1.05fr 1fr;min-height:100vh}
+
+/* ---- brand side ---- */
+.brand{position:relative;overflow:hidden;color:#fff;padding:48px 56px;display:flex;flex-direction:column;
+  background:radial-gradient(900px 500px at 10% -10%,#7c83ff 0%,transparent 60%),linear-gradient(150deg,#312e81 0%,#4338ca 55%,#4f46e5 100%)}
+.brand:before,.brand:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.07)}
+.brand:before{width:420px;height:420px;right:-140px;bottom:-120px}
+.brand:after{width:240px;height:240px;right:140px;bottom:120px;background:rgba(255,255,255,.05)}
+.logo{display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px;letter-spacing:-.01em;position:relative;z-index:1}
+.logo .mark{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:21px;backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.25)}
+.hero{margin:auto 0;position:relative;z-index:1;max-width:520px}
+.hero h1{font-size:40px;line-height:1.12;letter-spacing:-.03em;margin:0 0 16px;font-weight:800}
+.hero p{margin:0 0 30px;font-size:16px;color:rgba(255,255,255,.82)}
+.feat{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.feat li{display:flex;align-items:center;gap:14px;font-weight:550}
+.feat i{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:18px;flex:none}
+.brand small{position:relative;z-index:1;color:rgba(255,255,255,.65)}
+
+/* ---- form side ---- */
+.panel{display:grid;place-items:center;padding:32px}
+.card{width:100%;max-width:400px}
+.card .mini{display:none;align-items:center;gap:10px;font-weight:700;margin-bottom:26px}
+.card .mini span{width:36px;height:36px;border-radius:10px;background:var(--pri);color:#fff;display:grid;place-items:center}
+.card h2{font-size:28px;letter-spacing:-.025em;margin:0 0 6px;font-weight:750}
+.card .sub{margin:0 0 28px;color:var(--mute)}
+label{display:block;font-weight:600;font-size:13px;margin:0 0 7px}
+.field{position:relative;margin-bottom:18px}
+.field>i.lead{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:17px;pointer-events:none}
+.field input{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:0 44px 0 42px;outline:0;transition:.15s;color:var(--ink)}
+.field input::placeholder{color:#a3adc2}
+.field input:focus{border-color:var(--pri);box-shadow:0 0 0 4px rgba(79,70,229,.14)}
+.field .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:#94a3b8;width:36px;height:36px;border-radius:9px;cursor:pointer;font-size:17px}
+.field .eye:hover{background:#f1f3fa;color:var(--ink)}
+.alert{display:flex;gap:10px;align-items:center;background:var(--bad-s);color:var(--bad);padding:11px 14px;border-radius:12px;font-size:13.5px;font-weight:550;margin-bottom:18px}
+.alert[hidden]{display:none}
+.btn{width:100%;height:50px;border:0;border-radius:12px;background:var(--pri);color:#fff;font-weight:650;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;
+  box-shadow:0 8px 18px rgba(79,70,229,.32);transition:.15s}
+.btn:hover{background:var(--pri-h);transform:translateY(-1px)}
+.btn:disabled{opacity:.75;cursor:wait;transform:none}
+.spin{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;display:none}
+.btn.load .spin{display:block}.btn.load .lbl i{display:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.secure{margin-top:22px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mute);font-size:12.5px}
+@media(max-width:900px){.shell{grid-template-columns:1fr}.brand{display:none}.card .mini{display:flex}.panel{padding:24px 20px;align-items:start;padding-top:12vh}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="brand">
+    <div class="logo"><span class="mark"><i class="bi bi-person-lines-fill"></i></span>HR Resume Platform</div>
+    <div class="hero">
+      <h1>Hire faster with zero data entry.</h1>
+      <p>Upload a resume and the details are read for you, stored safely in Drive and tracked round by round in one sheet.</p>
+      <ul class="feat">
+        <li><i class="bi bi-file-earmark-arrow-up"></i>Auto-extracts name, contact, experience and CTC</li>
+        <li><i class="bi bi-google"></i>Syncs live with Google Sheets &amp; Drive</li>
+        <li><i class="bi bi-kanban"></i>Tracks every interview round to joining date</li>
+      </ul>
+    </div>
+    <small>&copy; HR Resume Platform &middot; Internal use only</small>
+  </aside>
+
+  <main class="panel">
+    <form class="card" id="f" autocomplete="on">
+      <div class="mini"><span><i class="bi bi-person-lines-fill"></i></span>HR Resume Platform</div>
+      <h2>Welcome back</h2>
+      <p class="sub">Sign in to continue to your HR workspace.</p>
+
+      <div class="alert" id="err" hidden><i class="bi bi-exclamation-circle-fill"></i><span id="errt"></span></div>
+
+      <div class="field">
+        <label for="u">Username</label>
+        <i class="bi bi-person lead"></i>
+        <input id="u" name="username" placeholder="Enter your username" autocomplete="username" autofocus required>
+      </div>
+      <div class="field">
+        <label for="p">Password</label>
+        <i class="bi bi-lock lead"></i>
+        <input id="p" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+        <button type="button" class="eye" id="eye" aria-label="Show password"><i class="bi bi-eye"></i></button>
+      </div>
+
+      <button class="btn" id="btn" type="submit">
+        <span class="spin"></span><span class="lbl"><i class="bi bi-box-arrow-in-right"></i> Sign in</span>
+      </button>
+      <div class="secure"><i class="bi bi-shield-lock"></i>Secure session &middot; signs out automatically after 12 hours</div>
+    </form>
+  </main>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+$('#eye').onclick = () => {
+  const p = $('#p'), show = p.type === 'password';
+  p.type = show ? 'text' : 'password';
+  $('#eye i').className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+};
+function fail(m){ $('#errt').textContent = m; $('#err').hidden = false; }
+$('#f').addEventListener('submit', async e => {
+  e.preventDefault(); $('#err').hidden = true;
+  const b = $('#btn'); b.disabled = true; b.classList.add('load');
+  try {
+    const r = await fetch('/api/login', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({username: $('#u').value, password: $('#p').value})});
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) { location.href = '/'; return; }
+    fail(j.error || 'Sign in failed');
+    $('#p').select();
+  } catch (x) { fail('Cannot reach the server. Please try again.'); }
+  b.disabled = false; b.classList.remove('load');
+});
+</script>
+</body>
+</html>

@@ -51,3 +51,13 @@ New candidates fill the first empty row; SL NO is automatic.
 Edit `.env` (same folder as app.py): APPS_SCRIPT_URL, APPS_SCRIPT_TOKEN, SHEET_URL, HR_USER, HR_PASS, PORT.
 Priority: real environment variables (e.g. Vercel) > .env > config.json.
 On Vercel add the same names under Project > Settings > Environment Variables (do not upload .env).
+
+## Login page
+Set HR_USER and HR_PASS in .env to enable the sign-in page (session lasts 12 hours, /logout signs out).
+Leave them empty to run without a login (only for your own PC, never on a public URL).
+MAX_FILE_MB in .env controls the upload limit shown in the UI and enforced by the server.
+
+## Editing the design
+The pages are plain HTML files: templates/index.html (dashboard) and templates/login.html (sign-in).
+Edit them directly; refresh the browser to see changes (no restart). If the files are missing,
+the copy embedded inside app.py is used.
