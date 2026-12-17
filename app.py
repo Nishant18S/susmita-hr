@@ -31,8 +31,26 @@ from openpyxl.styles import Alignment, Font, PatternFill
 BASE = Path(__file__).resolve().parent
 
 # ----------------------------------------------------------------------------
-# Config  (config.json or environment variables)
+# Config  (.env file, environment variables, or config.json - in that priority)
 # ----------------------------------------------------------------------------
+def _load_dotenv(path):
+    """Tiny .env reader (no extra package). Real environment variables win."""
+    try:
+        for line in path.read_text(encoding="utf-8-sig").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            k, v = k.strip(), v.strip()
+            if len(v) >= 2 and v[0] == v[-1] and v[0] in "\"'":
+                v = v[1:-1]
+            os.environ.setdefault(k, v)
+    except FileNotFoundError:
+        pass
+
+
+_load_dotenv(BASE / ".env")
+
 try:
     _FILE_CFG = json.loads((BASE / "config.json").read_text(encoding="utf-8"))
 except Exception:

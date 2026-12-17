@@ -2,6 +2,7 @@
 config.json
 .env
 .env.*
+!.env.example
 
 # local test data (candidate personal data - never commit)
 candidates.xlsx

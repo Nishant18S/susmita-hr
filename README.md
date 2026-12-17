@@ -46,4 +46,8 @@ If you edit Code.gs later: Deploy > Manage deployments > Edit > New version > De
 HR_Candidates_Template.xlsx -> upload to Google Drive -> Open with Google Sheets, then
 Extensions > Apps Script, paste Code.gs and follow the steps above. Keep the tab named "Candidates".
 New candidates fill the first empty row; SL NO is automatic.
-"# susmita-hr" 
+
+## Settings via .env
+Edit `.env` (same folder as app.py): APPS_SCRIPT_URL, APPS_SCRIPT_TOKEN, SHEET_URL, HR_USER, HR_PASS, PORT.
+Priority: real environment variables (e.g. Vercel) > .env > config.json.
+On Vercel add the same names under Project > Settings > Environment Variables (do not upload .env).

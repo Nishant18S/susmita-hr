@@ -10,7 +10,7 @@
 const CONFIG = {
   TOKEN: 'hr-2026-xK9pQt',   // must match "apps_script_token" in config.json
   SHEET_NAME: 'Candidates',
-  FOLDER_ID: '1S3PgytvqbAxWy5kJ145nGJr0wxTvxIvF'                  // optional: paste an existing Drive folder ID, else "HR Resumes" is created
+  FOLDER_ID: ''                  // optional: paste an existing Drive folder ID, else "HR Resumes" is created
 };
 
 const FIELDS = [
