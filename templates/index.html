@@ -111,9 +111,9 @@ a{color:inherit}
 .fld.auto .tag{display:inline-flex}
 .inp{position:relative}
 .inp i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:15px;pointer-events:none}
-.inp input{width:100%;height:42px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:0 12px 0 36px;outline:0;transition:.15s}
+.inp input,.inp select{width:100%;height:42px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:0 12px 0 36px;outline:0;transition:.15s}
 .inp input::placeholder{color:color-mix(in srgb,var(--mute) 65%,transparent)}
-.inp input:focus{border-color:var(--pri);box-shadow:0 0 0 4px color-mix(in srgb,var(--pri) 18%,transparent)}
+.inp select:focus,.inp input:focus{border-color:var(--pri);box-shadow:0 0 0 4px color-mix(in srgb,var(--pri) 18%,transparent)}
 .fld.auto .inp input{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
 .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
 .actions .hint{color:var(--mute);font-size:12.5px;margin-left:auto}
@@ -256,6 +256,7 @@ td.saving{box-shadow:inset 0 -2px 0 var(--warn)}td.saved{box-shadow:inset 0 -2px
           <div class="card-h"><i class="bi bi-person-vcard"></i><div><h3>Candidate details</h3><div class="sub">Auto-filled from the resume · verify before saving</div></div></div>
           <div class="card-b">
             <div class="fgrid">
+              <div class="fld full" id="w_category"><label>Job category <span style="color:var(--bad)">*</span><span class="tag"><i class="bi bi-stars"></i>auto</span></label><div class="inp"><i class="bi bi-folder2-open"></i><select id="f_category"><option value="">Select a category</option><option>BDM</option><option>Video Editor</option><option>Accountant</option><option>ASM</option><option>SE</option><option>Graphic Designer</option></select></div></div>
               <div class="fld full" id="w_name"><label>Full name <span style="color:var(--bad)">*</span><span class="tag"><i class="bi bi-stars"></i>auto</span></label><div class="inp"><i class="bi bi-person"></i><input id="f_name" placeholder="e.g. Rahul Sharma"></div></div>
               <div class="fld" id="w_contact"><label>Contact no<span class="tag"><i class="bi bi-stars"></i>auto</span></label><div class="inp"><i class="bi bi-telephone"></i><input id="f_contact" placeholder="10-digit mobile number" inputmode="tel"></div></div>
               <div class="fld" id="w_apply_for"><label>Applying for<span class="tag"><i class="bi bi-stars"></i>auto</span></label><div class="inp"><i class="bi bi-briefcase"></i><input id="f_apply_for" list="roles" placeholder="e.g. Python Developer"></div></div>
@@ -343,7 +344,7 @@ const closeMenu = () => { $('#side').classList.remove('open'); $('#overlay').cla
 $('#menu').onclick = openMenu; $('#overlay').onclick = closeMenu;
 
 /* ---------- upload / parse ---------- */
-const FORM = ['name','contact','apply_for','experience','current_ctc','expected_ctc','location'];
+const FORM = ['category','name','contact','apply_for','experience','current_ctc','expected_ctc','location'];
 let chosen = null;
 function setStep(n){
   [1,2,3].forEach(i => { const s = $('#st'+i); s.classList.toggle('on', i === n); s.classList.toggle('done', i < n);
@@ -371,9 +372,10 @@ async function pick(f){
     const d = await api('/api/parse', {method:'POST', body:fd});
     $('#scanWarn').classList.toggle('hidden', d.text_found);
     let n = 0;
-    FORM.forEach(k => { const el = $('#f_'+k); el.value = d[k] || ''; const has = !!d[k]; if(has) n++; $('#w_'+k).classList.toggle('auto', has); });
+    FORM.forEach(k => { const el = $('#f_'+k); if(k === 'category' && el.value && !$('#w_category').classList.contains('auto')) return; el.value = d[k] || ''; const has = !!d[k]; if(has) n++; $('#w_'+k).classList.toggle('auto', has); });
     $('#fmeta').className = 'meta ok';
     $('#fmeta').innerHTML = `<i class="bi bi-check-circle-fill"></i> ${fmtSize(f.size)} · ${n} of ${FORM.length} fields detected`;
+    if(d.ai_error) toast('Gemini failed, used basic reader: ' + d.ai_error, 'er');
     setStep(2);
   }catch(e){ toast(e.message, 'er'); $('#fmeta').className = 'meta'; $('#fmeta').textContent = fmtSize(f.size) + ' · could not read automatically'; setStep(2); }
 }
@@ -387,6 +389,7 @@ $('#clear').onclick = clearForm;
 
 $('#save').onclick = async () => {
   if(!chosen) return toast('Please choose a resume file first', 'er');
+  if(!$('#f_category').value) return toast('Please select a job category', 'er');
   if(!$('#f_name').value.trim()) return toast('Name is required', 'er');
   const fd = new FormData(); fd.append('resume', chosen);
   FORM.forEach(k => fd.append(k, $('#f_'+k).value));
@@ -401,7 +404,7 @@ $('#save').onclick = async () => {
 /* ---------- candidates table ---------- */
 const YN = ['', 'Yes', 'No', 'Hold'], AT = ['', 'Yes', 'No', 'Rescheduled'];
 const COLS = [
-  {k:'sl',h:'SL NO',t:'ro',g:1,c:'c-sl'},{k:'name',h:'Name',g:1,c:'c-name'},{k:'contact',h:'Contact No',g:1},{k:'apply_for',h:'Apply For',g:1},
+  {k:'sl',h:'SL NO',t:'ro',g:1,c:'c-sl'},{k:'name',h:'Name',g:1,c:'c-name'},{k:'contact',h:'Contact No',g:1},{k:'apply_for',h:'Apply For',g:1},{k:'category',h:'Category',t:'ro',g:1},
   {k:'resume',h:'Resume',t:'link',g:1},{k:'experience',h:'Work Experience',g:1},{k:'current_ctc',h:'Current CTC',g:1},
   {k:'expected_ctc',h:'Expected CTC',g:1},{k:'location',h:'Applied Location',g:1},
   {k:'sel_int',h:'Selected for Interview',t:'sel',o:YN,g:2},{k:'int_date',h:'Interview Date',t:'date',g:2},
@@ -410,7 +413,7 @@ const COLS = [
   {k:'int_time2',h:'Interview Time',t:'time',g:3},{k:'attend2',h:'Attended?',t:'sel',o:AT,g:3},
   {k:'final',h:'Selected / Rejected',t:'sel',o:['','Selected','Rejected','On Hold'],g:4},{k:'joining',h:'Joining Date',t:'date',g:4}
 ];
-const GROUPS = {1:['Candidate details',9], 2:['Round 1',5], 3:['Round 2',4], 4:['Final',2]};
+const GROUPS = {1:['Candidate details',10], 2:['Round 1',5], 3:['Round 2',4], 4:['Final',2]};
 const STAGES = [['', 'All'], ['new', 'New'], ['r1', 'Round 1'], ['r2', 'Round 2'], ['Selected', 'Selected'], ['Rejected', 'Rejected']];
 
 function buildHead(){
@@ -473,7 +476,7 @@ function render(){
   $('#n5').textContent = rows.filter(r => r.final === 'Rejected').length;
   $('#navCount').textContent = rows.length;
 
-  const list = rows.filter(r => (!q || [r.name, r.contact, r.apply_for, r.location, r.experience].join(' ').toLowerCase().includes(q))
+  const list = rows.filter(r => (!q || [r.name, r.contact, r.category, r.apply_for, r.location, r.experience].join(' ').toLowerCase().includes(q))
                               && (!filter || stageOf(r) === filter));
   $('#tbl tbody').innerHTML = list.length
     ? list.map(r => '<tr>' + COLS.map(c => cellHtml(c, r)).join('') + '</tr>').join('')

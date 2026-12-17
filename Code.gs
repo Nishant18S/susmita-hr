@@ -10,7 +10,9 @@
 const CONFIG = {
   TOKEN: 'hr-2026-xK9pQt',   // must match "apps_script_token" in config.json
   SHEET_NAME: 'Candidates',
-  FOLDER_ID: '1S3PgytvqbAxWy5kJ145nGJr0wxTvxIvF'                  // optional: paste an existing Drive folder ID, else "HR Resumes" is created
+  FOLDER_ID: '',                 // optional: paste an existing Drive folder ID, else "HR Resumes" is created
+  // optional: paste each category's existing folder ID (the part of its URL after /folders/)
+  CATEGORY_FOLDER_IDS: { 'BDM': '', 'Video Editor': '', 'Accountant': '', 'ASM': '', 'SE': '', 'Graphic Designer': '' }
 };
 
 const FIELDS = [
@@ -20,7 +22,7 @@ const FIELDS = [
   ['sel_int', 'SELECTED FOR INTERVIEW'], ['int_date', 'INTERVIEW DATE'], ['int_time', 'INTERVIEW TIME'],
   ['attend', 'ATTEND INTERVIEW'], ['remark1', 'REMARK - 1'], ['sel_2nd', 'SELECTED FOR 2ND ROUND'],
   ['int_date2', 'INTERVIEW DATE (2ND)'], ['int_time2', 'INTERVIEW TIME (2ND)'],
-  ['attend2', 'ATTEND INTERVIEW (2ND)'], ['final', 'SELECTED / REJECTED'], ['joining', 'JOINING DATE']
+  ['attend2', 'ATTEND INTERVIEW (2ND)'], ['final', 'SELECTED / REJECTED'], ['joining', 'JOINING DATE'], ['category', 'JOB CATEGORY']
 ];
 const KEYS = FIELDS.map(f => f[0]);
 const col_ = key => KEYS.indexOf(key) + 1;
@@ -100,6 +102,27 @@ function nextSl_(sh) {
   return max + 1;
 }
 
+/* Folder for a category: configured ID, else a same-named folder inside "HR Resumes",
+   else a same-named folder anywhere in Drive, else a new one inside "HR Resumes". */
+function categoryFolder_(category) {
+  if (!Object.prototype.hasOwnProperty.call(CONFIG.CATEGORY_FOLDER_IDS, category)) return folder_();
+  const id = CONFIG.CATEGORY_FOLDER_IDS[category];
+  if (id) return DriveApp.getFolderById(id);
+  const root = folder_();
+  const norm = s => String(s).toLowerCase().replace(/[^a-z]/g, '');
+  const subs = root.getFolders();
+  while (subs.hasNext()) { const f = subs.next(); if (norm(f.getName()) === norm(category)) return f; }
+  const found = DriveApp.getFoldersByName(category);
+  return found.hasNext() ? found.next() : root.createFolder(category);
+}
+
+/* adds the JOB CATEGORY column to sheets set up before it existed */
+function ensureCategoryColumn_(sh) {
+  const c = col_('category');
+  if (sh.getMaxColumns() < c) sh.insertColumnsAfter(sh.getMaxColumns(), c - sh.getMaxColumns());
+  if (sh.getRange(1, c).getValue() === '') sh.getRange(1, c).setValue('JOB CATEGORY').setFontWeight('bold');
+}
+
 /* ---------------- web-app endpoints ---------------- */
 function doPost(e) {
   try {
@@ -134,6 +157,7 @@ function firstEmptyRow_(sh) {
 
 function add_(req) {
   const sh = sheet_();
+  ensureCategoryColumn_(sh);
   const d = req.data || {};
   const r = firstEmptyRow_(sh);                       // first empty row (works with templates too)
   let sl = sh.getRange(r, 1).getValue();
@@ -145,7 +169,7 @@ function add_(req) {
     const clean = String(d.name || 'candidate').replace(/[^A-Za-z0-9 _-]/g, '').trim().replace(/\s+/g, '_');
     const blob = Utilities.newBlob(Utilities.base64Decode(req.file_b64),
       req.file_mime || 'application/octet-stream', sl + '_' + clean + '.' + ext);
-    const file = folder_().createFile(blob);
+    const file = categoryFolder_(d.category).createFile(blob);
     try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (x) {}
     link = file.getUrl();
   }
@@ -153,6 +177,7 @@ function add_(req) {
   // write only NAME..APPLIED LOCATION; HR columns (interview etc.) stay untouched
   const vals = KEYS.slice(1, 9).map(k => k === 'resume' ? link : (d[k] || ''));
   sh.getRange(r, 2, 1, 8).setValues([vals]);
+  sh.getRange(r, col_('category')).setValue(d.category || '');
   if (sh.getRange(r, 1).getValue() === '') sh.getRange(r, 1).setValue(sl);
   return { ok: true, sl: sl, resume: link };
 }
@@ -174,6 +199,7 @@ function update_(req) {
 
 function list_() {
   const sh = sheet_();
+  ensureCategoryColumn_(sh);
   const last = sh.getLastRow();
   if (last < 2) return { ok: true, rows: [] };
   const range = sh.getRange(2, 1, last - 1, KEYS.length);
