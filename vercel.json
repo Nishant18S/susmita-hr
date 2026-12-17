@@ -1,0 +1,8 @@
+{
+  "functions": {
+    "app.py": {
+      "maxDuration": 60,
+      "excludeFiles": "{*.xlsx,*.gs,README.md}"
+    }
+  }
+}

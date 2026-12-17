@@ -1,0 +1,20 @@
+# secrets / local settings (use Vercel Environment Variables instead)
+config.json
+.env
+.env.*
+
+# local test data (candidate personal data - never commit)
+candidates.xlsx
+resumes/
+
+# python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# vercel / editor / OS
+.vercel/
+.vscode/
+.DS_Store
+Thumbs.db
