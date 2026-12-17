@@ -10,7 +10,7 @@
 const CONFIG = {
   TOKEN: 'hr-2026-xK9pQt',   // must match "apps_script_token" in config.json
   SHEET_NAME: 'Candidates',
-  FOLDER_ID: ''                  // optional: paste an existing Drive folder ID, else "HR Resumes" is created
+  FOLDER_ID: '1S3PgytvqbAxWy5kJ145nGJr0wxTvxIvF'                  // optional: paste an existing Drive folder ID, else "HR Resumes" is created
 };
 
 const FIELDS = [
@@ -176,7 +176,15 @@ function list_() {
   const sh = sheet_();
   const last = sh.getLastRow();
   if (last < 2) return { ok: true, rows: [] };
-  const vals = sh.getRange(2, 1, last - 1, KEYS.length).getDisplayValues();
+  const range = sh.getRange(2, 1, last - 1, KEYS.length);
+  const vals = range.getDisplayValues();
+  const raw = range.getValues();
+  const tz = sh.getParent().getSpreadsheetTimeZone();
+  // send real dates as yyyy-MM-dd, whatever format the sheet displays them in
+  ['int_date', 'int_date2', 'joining'].forEach(k => {
+    const i = KEYS.indexOf(k);
+    raw.forEach((r, n) => { if (r[i] instanceof Date) vals[n][i] = Utilities.formatDate(r[i], tz, 'yyyy-MM-dd'); });
+  });
   const nameIdx = KEYS.indexOf('name');
   const rows = vals.filter(r => String(r[nameIdx]).trim() !== '').map(r => {
     const o = {}; KEYS.forEach((k, i) => o[k] = r[i]); return o;

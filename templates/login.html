@@ -41,7 +41,8 @@ button,input{font:inherit}
 .card h2{font-size:28px;letter-spacing:-.025em;margin:0 0 6px;font-weight:750}
 .card .sub{margin:0 0 28px;color:var(--mute)}
 label{display:block;font-weight:600;font-size:13px;margin:0 0 7px}
-.field{position:relative;margin-bottom:18px}
+.field{margin-bottom:18px}
+.ctl{position:relative}
 .field>i.lead{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:17px;pointer-events:none}
 .field input{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:0 44px 0 42px;outline:0;transition:.15s;color:var(--ink)}
 .field input::placeholder{color:#a3adc2}
@@ -87,14 +88,18 @@ label{display:block;font-weight:600;font-size:13px;margin:0 0 7px}
 
       <div class="field">
         <label for="u">Username</label>
-        <i class="bi bi-person lead"></i>
-        <input id="u" name="username" placeholder="Enter your username" autocomplete="username" autofocus required>
+        <div class="ctl">
+          <i class="bi bi-person lead"></i>
+          <input id="u" name="username" placeholder="Enter your username" autocomplete="username" autofocus required>
+        </div>
       </div>
       <div class="field">
         <label for="p">Password</label>
-        <i class="bi bi-lock lead"></i>
-        <input id="p" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
-        <button type="button" class="eye" id="eye" aria-label="Show password"><i class="bi bi-eye"></i></button>
+        <div class="ctl">
+          <i class="bi bi-lock lead"></i>
+          <input id="p" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+          <button type="button" class="eye" id="eye" aria-label="Show password"><i class="bi bi-eye"></i></button>
+        </div>
       </div>
 
       <button class="btn" id="btn" type="submit">

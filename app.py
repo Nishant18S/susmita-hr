@@ -931,6 +931,27 @@ function stageOf(r){
   if(r.final === 'Selected') return 'Selected'; if(r.final === 'Rejected') return 'Rejected';
   if(r.sel_2nd === 'Yes') return 'r2'; if(r.sel_int === 'Yes') return 'r1'; return 'new';
 }
+/* date / time boxes only accept YYYY-MM-DD and HH:MM, so convert whatever the sheet sends */
+const MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+const pad = n => String(n).padStart(2, '0');
+function toDate(v){
+  const s = String(v).trim(); let y, m, d, x;
+  if((x = s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/))) [, y, m, d] = x;
+  else if((x = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2}|\d{4})$/))){ [, d, m, y] = x; if(+m > 12) [d, m] = [m, d]; }   // day first (Indian format)
+  else if((x = s.match(/^(\d{1,2})(?:st|nd|rd|th)?[-\s]+([a-z]{3,9})[-\s,]+(\d{2}|\d{4})$/i))){ d = x[1]; m = MONTHS.indexOf(x[2].slice(0,3).toLowerCase()) + 1; y = x[3]; }
+  else if((x = s.match(/^([a-z]{3,9})\s+(\d{1,2}),?\s+(\d{4})$/i))){ m = MONTHS.indexOf(x[1].slice(0,3).toLowerCase()) + 1; d = x[2]; y = x[3]; }
+  else return '';
+  y = +y; if(y < 100) y += 2000; m = +m; d = +d;
+  const t = new Date(y, m - 1, d);
+  return t.getMonth() === m - 1 && t.getDate() === d ? `${y}-${pad(m)}-${pad(d)}` : '';
+}
+function toTime(v){
+  const x = String(v).trim().match(/^(\d{1,2})(?:[:.](\d{2}))?(?::\d{2})?\s*([ap])?\.?(?:m\.?)?$/i);
+  if(!x || (!x[2] && !x[3])) return '';
+  let h = +x[1]; const m = +(x[2] || 0), ap = (x[3] || '').toLowerCase();
+  if(ap){ if(h < 1 || h > 12) return ''; h = h % 12 + (ap === 'p' ? 12 : 0); }
+  return h < 24 && m < 60 ? `${pad(h)}:${pad(m)}` : '';
+}
 function cellHtml(c, r){
   const v = r[c.k] ?? '', cls = c.c ? ` class="${c.c}${c.t === 'ro' ? ' sl' : ''}"` : '';
   if(c.t === 'ro') return `<td${cls}>${esc(v)}</td>`;
@@ -941,7 +962,12 @@ function cellHtml(c, r){
     const extra = v && !c.o.includes(v) ? `<option selected>${esc(v)}</option>` : '';
     return `<td><select ${at} data-v="${esc(v)}">${o}${extra}</select></td>`;
   }
-  return `<td${cls}><input type="${c.t || 'text'}" ${at} value="${esc(v)}"></td>`;
+  let type = c.t || 'text', val = v;
+  if(v && (type === 'date' || type === 'time')){
+    const n = type === 'date' ? toDate(v) : toTime(v);
+    if(n) val = n; else type = 'text';   // unknown format: show it as written instead of a blank box
+  }
+  return `<td${cls}><input type="${type}" ${at} value="${esc(val)}"></td>`;
 }
 function render(){
   const q = $('#q').value.toLowerCase();
@@ -1070,7 +1096,8 @@ button,input{font:inherit}
 .card h2{font-size:28px;letter-spacing:-.025em;margin:0 0 6px;font-weight:750}
 .card .sub{margin:0 0 28px;color:var(--mute)}
 label{display:block;font-weight:600;font-size:13px;margin:0 0 7px}
-.field{position:relative;margin-bottom:18px}
+.field{margin-bottom:18px}
+.ctl{position:relative}
 .field>i.lead{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:17px;pointer-events:none}
 .field input{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:0 44px 0 42px;outline:0;transition:.15s;color:var(--ink)}
 .field input::placeholder{color:#a3adc2}
@@ -1116,14 +1143,18 @@ label{display:block;font-weight:600;font-size:13px;margin:0 0 7px}
 
       <div class="field">
         <label for="u">Username</label>
-        <i class="bi bi-person lead"></i>
-        <input id="u" name="username" placeholder="Enter your username" autocomplete="username" autofocus required>
+        <div class="ctl">
+          <i class="bi bi-person lead"></i>
+          <input id="u" name="username" placeholder="Enter your username" autocomplete="username" autofocus required>
+        </div>
       </div>
       <div class="field">
         <label for="p">Password</label>
-        <i class="bi bi-lock lead"></i>
-        <input id="p" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
-        <button type="button" class="eye" id="eye" aria-label="Show password"><i class="bi bi-eye"></i></button>
+        <div class="ctl">
+          <i class="bi bi-lock lead"></i>
+          <input id="p" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+          <button type="button" class="eye" id="eye" aria-label="Show password"><i class="bi bi-eye"></i></button>
+        </div>
       </div>
 
       <button class="btn" id="btn" type="submit">
